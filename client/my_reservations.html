@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đặt trước của tôi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body{font-family:'Inter',system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:#f7f9fc;color:#111}
+    .container{max-width:900px;margin:28px auto;padding:16px}
+    .card{background:#fff;border-radius:10px;padding:12px;border:1px solid #eef4ff;margin-bottom:12px}
+    .muted{color:#6b7280;font-size:13px}
+    .btn{background:#0b5fff;color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn-danger{background:#ff3b30;color:#fff}
+    .small{font-size:13px;color:#6b7280}
+    a{color:#0b5fff}
+    .search-box{display:flex;gap:8px;margin-bottom:16px}
+    .search-box input{flex:1;padding:10px 12px;border-radius:8px;border:1px solid #e3e8f0;font-size:13px}
+    .search-box button{padding:10px 12px;border-radius:8px;border:none;cursor:pointer}
+    .reservation-item{display:flex;gap:12px;align-items:center;padding:12px;background:#fbfdff;border-radius:8px;border:1px solid #f1f5fb;margin-bottom:8px}
+    .reservation-cover{width:60px;height:80px;border-radius:6px;object-fit:cover;flex-shrink:0}
+    .reservation-info{flex:1}
+    .reservation-title{font-weight:600;margin-bottom:4px}
+    .reservation-date{font-size:12px;color:#9ca3af}
+    .status-badge{display:inline-block;padding:4px 8px;background:#dbeafe;color:#1e40af;border-radius:4px;font-size:12px;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h2 style="margin:0">Đặt trước của tôi</h2>
+      <div><a href="index.html" class="btn">Quay về</a></div>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="Tìm theo tên sách..." />
+      <button class="btn" id="searchBtn">Tìm</button>
+    </div>
+
+    <div id="reservationsList" style="min-height:120px">
+      <div class="muted">Đang tải...</div>
+    </div>
+  </div>
+
+  <script>
+    function formatVND(n){ return n.toLocaleString('vi-VN') + '₫'; }
+    
+    let allUserReservations = [];
+    
+    function renderReservation(r, index){
+      const dateObj = new Date(r.ts);
+      const dateStr = dateObj.toLocaleDateString('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const cover = r.cover ? `<img src="${r.cover}" alt="${r.title}" class="reservation-cover" />` : '';
+      return `<div class="reservation-item">
+        ${cover}
+        <div class="reservation-info">
+          <div class="reservation-title">${r.title}</div>
+          <div class="muted">Giá: ${formatVND(r.price || 0)}</div>
+          <div class="reservation-date">Đặt vào: ${dateStr}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="status-badge">Đang chờ</span>
+          <button class="btn btn-danger" onclick="cancelReservation(${index})" style="padding:6px 10px;font-size:12px">Hủy</button>
+        </div>
+      </div>`;
+    }
+
+    function displayReservations(reservations){
+      const container = document.getElementById('reservationsList');
+      if(reservations.length === 0){
+        container.innerHTML = '<div class="muted">Bạn chưa đặt trước cuốn sách nào.</div>';
+        return;
+      }
+      container.innerHTML = reservations.map((r, idx) => renderReservation(r, idx)).join('');
+    }
+
+    function filterReservations(q){
+      q = (q || '').trim().toLowerCase();
+      if(!q){
+        // sort by newest first
+        const sorted = [...allUserReservations].sort((a, b) => new Date(b.ts) - new Date(a.ts));
+        displayReservations(sorted);
+        return;
+      }
+      const filtered = allUserReservations.filter(r => {
+        return (r.title || '').toLowerCase().includes(q);
+      });
+      // sort by newest first
+      const sorted = filtered.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+      displayReservations(sorted);
+    }
+
+    window.cancelReservation = function(index){
+      const all = JSON.parse(localStorage.getItem('reservations_v1')||'[]');
+      const user = (function(){ try{return JSON.parse(localStorage.getItem('current_user_v1')||'null')}catch(e){return null} })();
+      const userRes = all.filter(r => (r.user_email && r.user_email === (user ? user.email : null)) || (r.user_id && r.user_id === (user ? user.id : null)));
+      if(confirm('Bạn chắc chắn muốn hủy đặt trước cuốn sách này?')){
+        const toRemove = userRes[index];
+        const filtered = all.filter(r => !(r.id === toRemove.id && r.ts === toRemove.ts && r.user_email === toRemove.user_email));
+        localStorage.setItem('reservations_v1', JSON.stringify(filtered));
+        // reload list
+        loadReservations();
+      }
+    };
+
+    function loadReservations(){
+      const user = (function(){ try{return JSON.parse(localStorage.getItem('current_user_v1')||'null')}catch(e){return null} })();
+      const container = document.getElementById('reservationsList');
+      const all = JSON.parse(localStorage.getItem('reservations_v1')||'[]');
+      if(!user){
+        container.innerHTML = '<div class="muted">Bạn chưa đăng nhập. Vui lòng <a href="index.html">đăng nhập</a> để xem đặt trước.</div>';
+        return;
+      }
+      allUserReservations = all.filter(r => (r.user_email && r.user_email === user.email) || (r.user_id && r.user_id === user.id));
+      if(allUserReservations.length === 0){ 
+        container.innerHTML = '<div class="muted">Bạn chưa đặt trước cuốn sách nào.</div>'; 
+        return; 
+      }
+      // initial display: sort by newest first
+      filterReservations('');
+      // wire search
+      document.getElementById('searchBtn').addEventListener('click', () => filterReservations(document.getElementById('searchInput').value));
+      document.getElementById('searchInput').addEventListener('keyup', (e) => { if(e.key === 'Enter') filterReservations(e.target.value); });
+      document.getElementById('searchInput').addEventListener('input', (e) => filterReservations(e.target.value));
+    }
+
+    loadReservations();
+  </script>
+</body>
+</html>

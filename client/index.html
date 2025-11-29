@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>BookStore — Bán sách</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+		integrity="sha512-p6O1X+Yf1y0b0e2k1zK0X7c5+6yFQKqQZzR9a6xQ6qD1y8G1x5Zr7w8h2h8s9c9d0b7w=="
+		crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+	<style>
+		:root {
+			--bg: #f7f9fc;
+			--card: #ffffff;
+			--accent: #0b5fff;
+			--muted: #6b7280;
+			--glass: rgba(255, 255, 255, 0.7)
+		}
+
+		* {
+			box-sizing: border-box
+		}
+
+		body {
+			font-family: 'Inter', system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+			margin: 0;
+			background: var(--bg);
+			color: #111
+		}
+
+		header {
+			background: linear-gradient(90deg, #0b5fff22, #00c6ff22);
+			backdrop-filter: blur(6px);
+			border-bottom: 1px solid #e6eef9
+		}
+
+		.nav {
+			max-width: 1100px;
+			margin: 0 auto;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 18px
+		}
+
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-weight: 700;
+			color: var(--accent)
+		}
+
+		.logo i {
+			font-size: 26px
+		}
+
+		.search {
+			flex: 1;
+			margin: 0 18px;
+			display: flex;
+			gap: 8px
+		}
+
+		.search input {
+			flex: 1;
+			padding: 10px 12px;
+			border-radius: 8px;
+			border: 1px solid #e3e8f0;
+			background: white
+		}
+
+		.actions {
+			display: flex;
+			gap: 10px;
+			align-items: center
+		}
+
+		.btn {
+			background: var(--accent);
+			color: #fff;
+			padding: 8px 12px;
+			border-radius: 8px;
+			border: none;
+			cursor: pointer
+		}
+
+		.container {
+			max-width: 1100px;
+			margin: 22px auto;
+			padding: 0 16px
+		}
+
+		/* layout */
+		.layout {
+			display: grid;
+			grid-template-columns: 260px 1fr;
+			gap: 18px
+		}
+
+		@media (max-width:900px) {
+			.layout {
+				grid-template-columns: 1fr
+			}
+
+			.nav .search {
+				display: none
+			}
+		}
+
+		/* sidebar filters */
+		.sidebar {
+			background: var(--card);
+			padding: 14px;
+			border-radius: 12px;
+			border: 1px solid #eef4ff
+		}
+
+		.sidebar h4 {
+			margin: 0 0 10px 0
+		}
+
+		.category-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px
+		}
+
+		.category-list button {
+			background: transparent;
+			border: 1px solid #eef4ff;
+			padding: 8px;
+			border-radius: 8px;
+			text-align: left;
+			cursor: pointer
+		}
+
+		/* product grid */
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+			gap: 16px
+		}
+
+		.card {
+			background: var(--card);
+			padding: 12px;
+			border-radius: 12px;
+			border: 1px solid #eef4ff;
+			display: flex;
+			flex-direction: column;
+			gap: 8px
+		}
+
+		.cover {
+			height: 260px;
+			border-radius: 8px;
+			overflow: hidden;
+			background: #f2f6fb;
+			display: flex;
+			align-items: center;
+			justify-content: center
+		}
+
+		.cover img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover
+		}
+
+		.meta {
+			display: flex;
+			flex-direction: column;
+			gap: 6px
+		}
+
+		.title {
+			font-weight: 600;
+			font-size: 15px
+		}
+
+		.author {
+			font-size: 13px;
+			color: var(--muted)
+		}
+
+		.price-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin-top: auto
+		}
+
+		.price {
+			font-weight: 700;
+			color: var(--accent)
+		}
+
+		.small {
+			font-size: 13px;
+			color: var(--muted)
+		}
+
+		/* cart drawer */
+		.cart-btn {
+			position: relative
+		}
+
+		.cart-count {
+			position: absolute;
+			right: -8px;
+			top: -8px;
+			background: #ff3b30;
+			color: white;
+			padding: 3px 6px;
+			border-radius: 999px;
+			font-size: 12px
+		}
+
+		.notif-btn {
+			position: relative;
+			background: transparent;
+			color: var(--accent);
+			border: none;
+			cursor: pointer;
+			font-size: 18px;
+			padding: 8px
+		}
+
+		.notif-badge {
+			position: absolute;
+			right: 0;
+			top: 0;
+			background: #ff3b30;
+			color: white;
+			padding: 2px 5px;
+			border-radius: 999px;
+			font-size: 11px;
+			min-width: 18px;
+			text-align: center
+		}
+
+		.notif-panel {
+			position: fixed;
+			right: 18px;
+			top: 70px;
+			width: 380px;
+			max-width: 96vw;
+			background: var(--card);
+			border-radius: 12px;
+			padding: 12px;
+			border: 1px solid #e6eef9;
+			box-shadow: 0 8px 30px rgba(13, 38, 76, 0.08);
+			transform: translateX(110%);
+			transition: transform .25s ease;
+			z-index: 65;
+			max-height: 500px;
+			overflow-y: auto
+		}
+
+		.notif-panel.open {
+			transform: translateX(0)
+		}
+
+		.notif-item {
+			padding: 10px;
+			border-bottom: 1px solid #f1f5fb;
+			font-size: 13px;
+			cursor: pointer;
+			transition: background .15s
+		}
+
+		.notif-item:hover {
+			background: #f9fafb
+		}
+
+		.notif-item.unread {
+			background: #dbeafe;
+			font-weight: 600
+		}
+
+		.notif-time {
+			font-size: 11px;
+			color: #9ca3af;
+			margin-top: 4px
+		}
+
+		.drawer {
+			position: fixed;
+			right: 18px;
+			top: 70px;
+			width: 360px;
+			max-width: 92vw;
+			background: var(--card);
+			border-radius: 12px;
+			padding: 12px;
+			border: 1px solid #e6eef9;
+			box-shadow: 0 8px 30px rgba(13, 38, 76, 0.08);
+			transform: translateX(110%);
+			transition: transform .25s ease;
+			z-index: 60
+		}
+
+		.drawer.open {
+			transform: translateX(0)
+		}
+
+		.drawer h4 {
+			margin: 0 0 10px
+		}
+
+		.cart-item {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			padding: 8px;
+			border-bottom: 1px dashed #f1f5fb
+		}
+
+		.cart-item img {
+			width: 52px;
+			height: 72px;
+			object-fit: cover;
+			border-radius: 6px
+		}
+
+		footer {
+			max-width: 1100px;
+			margin: 22px auto;
+			padding: 12px;
+			color: var(--muted)
+		}
+
+		/* utilities */
+		.chip {
+			padding: 6px 8px;
+			background: #f1f7ff;
+			border-radius: 99px;
+			font-size: 13px;
+			color: var(--muted)
+		}
+	</style>
+</head>
+
+<body>
+	<header>
+		<div class="nav">
+			<div class="logo"><i class="fa-solid fa-book-open"></i>
+				<div>BookStore</div>
+			</div>
+			<div class="search">
+				<input id="searchInput" type="search" placeholder="Tìm sách theo tiêu đề, tác giả, mô tả..."
+					aria-label="Search books" />
+				<button class="btn" id="searchBtn">Tìm Kiếm</button>
+			</div>
+			<div class="actions">
+
+				<button class="notif-btn" id="notifBtn" title="Thông báo">
+					<i class="fa-solid fa-bell"></i>
+
+					<span class="notif-badge" id="notifBadge" style="display:none">0</span>
+				</button>
+
+				<button class="btn cart-btn" id="openCart">
+					<svg class="icon cart-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20"
+						height="20" aria-hidden="true" focusable="false">
+						<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M3 3h2l1.6 9.6A2 2 0 0 0 8.5 15H19a1 1 0 0 0 .95-.68l1.4-4.32A1 1 0 0 0 20.4 9H8" />
+						<circle cx="10" cy="19.5" r="1.5" fill="currentColor" />
+						<circle cx="18" cy="19.5" r="1.5" fill="currentColor" />
+					</svg>
+
+					<span class="cart-count" id="cartCount">0</span></button>
+				<button class="btn" id="authBtn">Đăng nhập</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="container">
+		<div class="layout">
+			<aside class="sidebar" aria-label="Bộ lọc sách">
+				<h4>Bộ lọc</h4>
+				<div style="margin-bottom:10px">
+					<label class="small">Sắp xếp:</label>
+					<select id="sortSelect"
+						style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #eef4ff">
+						<option value="relevance">Phổ biến</option>
+						<option value="price_asc">Giá: thấp → cao</option>
+						<option value="price_desc">Giá: cao → thấp</option>
+						<option value="rating">Đánh giá</option>
+					</select>
+				</div>
+				<h4>Danh mục</h4>
+				<div class="category-list" id="categoryList">
+					<!-- categories populated by JS -->
+				</div>
+			</aside>
+
+			<section>
+				<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+					<h3 style="margin:0">Sản phẩm</h3>
+					<div class="small">Hiển thị <span id="shownCount">0</span> sách</div>
+				</div>
+
+				<div class="grid" id="productGrid" aria-live="polite">
+					<!-- product cards injected here -->
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<div class="drawer" id="cartDrawer" aria-hidden="true">
+		<h4>Giỏ hàng</h4>
+		<div id="cartItems"></div>
+		<div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px">
+			<div class="small">Tổng:</div>
+			<div class="price" id="cartTotal">0₫</div>
+		</div>
+		<div style="margin-top:10px;display:flex;gap:8px"><button class="btn " style="display: none;"
+				id="checkoutBtn"></button><button
+				style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer"
+				id="closeCart">Đóng</button></div>
+	</div>
+
+	<footer>
+		<div class="container">© 2025 BookStore — Thiết kế mẫu. Mở file này bằng trình duyệt để xem giao diện.</div>
+	</footer>
+
+	<!-- Product modal (simple) -->
+	<div id="modal"
+		style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,16,31,0.45);z-index:80">
+		<div
+			style="width:820px;max-width:96vw;background:var(--card);border-radius:12px;padding:18px;border:1px solid #eef4ff;display:flex;gap:18px">
+			<div style="flex:0 0 280px"><img id="modalCover" src="" alt="cover"
+					style="width:100%;height:380px;object-fit:cover;border-radius:8px" /></div>
+			<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+				<h3 id="modalTitle" style="margin:0"></h3>
+				<div class="author" id="modalAuthor"></div>
+				<div class="small" id="modalDesc" style="margin-top:8px"></div>
+				<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center">
+					<div class="price" id="modalPrice"></div>
+					<div><button class="btn" id="modalAdd">Thêm vào giỏ</button> <button id="modalClose"
+							style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Đóng</button>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Auth modal (login / register / profile) -->
+	<div id="authModal"
+		style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,16,31,0.45);z-index:90">
+		<div
+			style="width:420px;max-width:96vw;background:var(--card);border-radius:12px;padding:18px;border:1px solid #eef4ff;">
+			<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+				<h3 style="margin:0">Tài khoản</h3>
+				<button id="authClose"
+					style="padding:6px;border-radius:6px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Đóng</button>
+			</div>
+			<div id="authForms">
+				<div id="loginForm">
+					<label class="small">Email</label>
+					<input id="loginEmail" type="email"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+					<label class="small" style="margin-top:8px">Mật khẩu</label>
+					<input id="loginPassword" type="password"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+					<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+						<button id="loginSubmit" class="btn">Đăng nhập</button>
+						<div style="font-size:13px;color:var(--muted)">Chưa có tài khoản? <a href="#"
+								id="showRegister">Đăng ký</a></div>
+					</div>
+				</div>
+				<div id="registerForm" style="display:none">
+					<label class="small">Họ tên</label>
+					<input id="regName" type="text"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+					<label class="small" style="margin-top:8px">Email</label>
+					<input id="regEmail" type="email"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+					<label class="small" style="margin-top:8px">Mật khẩu</label>
+					<input id="regPassword" type="password"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+					<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+						<button id="regSubmit" class="btn">Đăng ký</button>
+						<div style="font-size:13px;color:var(--muted)">Đã có tài khoản? <a href="#" id="showLogin">Đăng
+								nhập</a></div>
+					</div>
+				</div>
+				<div id="profileView" style="display:none">
+					<div style="font-weight:700" id="profileName"></div>
+					<div class="small" id="profileEmail"></div>
+					<div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button id="viewLoansBtn"
+							style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Phiếu
+							mượn của tôi</button><button id="viewReservationsBtn"
+							style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Đặt
+							trước của tôi</button><button id="logoutBtn"
+							style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Đăng
+							xuất</button></div>
+				</div>
+				<div id="authMessage" style="margin-top:8px;color:#b91c1c;font-weight:600"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Notification panel -->
+	<div class="notif-panel" id="notifPanel" aria-hidden="true">
+		<h4 style="margin:0 0 10px">Thông báo</h4>
+		<div id="notifContent" style="font-size:13px;color:#6b7280">
+			<div style="padding:20px;text-align:center">Không có thông báo</div>
+		</div>
+	</div>
+
+	<!-- Borrow modal moved outside product modal so it's not hidden when product modal is closed -->
+	<div id="borrowModal"
+		style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,16,31,0.45);z-index:85">
+		<div
+			style="width:720px;max-width:96vw;background:var(--card);border-radius:12px;padding:18px;border:1px solid #eef4ff;">
+			<h3 style="margin-top:0">Tạo phiếu mượn sách</h3>
+			<div style="display:flex;gap:12px;flex-wrap:wrap">
+				<div style="flex:1 1 360px">
+					<label class="small">Mã độc giả / Email</label>
+					<input id="borrowReader" type="text" placeholder="Nhập mã độc giả hoặc email"
+						style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px" />
+				</div>
+				<div style="flex:1 1 200px">
+					<label class="small">Số lượng sách (tối đa/lần: 5)</label>
+					<div style="padding:8px;border-radius:8px;border:1px solid #eef4ff;margin-top:6px"
+						id="borrowCounts">0 sách</div>
+				</div>
+			</div>
+
+			<hr style="margin:12px 0" />
+
+			<div style="max-height:260px;overflow:auto;border-radius:8px;padding:8px;border:1px solid #f1f5fb;background:#fbfdff"
+				id="borrowItems">
+				<!-- list of items will be injected here -->
+				<div class="small">Giỏ hàng rỗng. Thêm sách vào giỏ trước khi tạo phiếu.</div>
+			</div>
+
+			<div style="display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:12px">
+				<div class="small">Hạn lấy (pickup window): <strong id="pickupDeadline">-</strong></div>
+				<div style="display:flex;align-items:center;gap:8px">
+					<label class="small" for="loanDuration">Thời gian mượn (ngày):</label>
+					<input id="loanDuration" type="number" min="1" max="60" value="14"
+						style="width:72px;padding:6px;border-radius:6px;border:1px solid #eef4ff" />
+					<div style="display:flex;flex-direction:column;gap:6px">
+						<div class="small">Ngày trả dự kiến: <strong id="expectedReturn">-</strong></div>
+						<div class="small">Tổng phí tạm tính: <strong id="loanFee">0₫</strong></div>
+					</div>
+				</div>
+			</div>
+
+			<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+				<button id="borrowCancel"
+					style="padding:8px;border-radius:8px;border:1px solid #eef4ff;background:transparent;cursor:pointer">Hủy</button>
+				<button id="borrowSubmit" class="btn">Tạo phiếu mượn</button>
+			</div>
+			<div id="borrowMessage" style="margin-top:8px;color:#b91c1c;font-weight:600"></div>
+		</div>
+	</div>
+
+	<script>
+		// Sample book data (id, title, author, price, rating, category, cover)
+		const SAMPLE = [
+			{ id: 1, title: 'Lập trình Python căn bản', author: 'Nguyễn Văn A', price: 195000, rating: 4.6, category: 'Lập trình', cover: 'https://picsum.photos/seed/book1/400/600', desc: 'Hướng dẫn Python từ cơ bản đến nâng cao.', stock: 4 },
+			{ id: 2, title: 'Machine Learning: Thực hành', author: 'Trần Thị B', price: 245000, rating: 4.8, category: 'Data Science', cover: 'https://picsum.photos/seed/book2/400/600', desc: 'Thực hành ML với nhiều ví dụ.', stock: 2 },
+			{ id: 3, title: 'Thiết kế web hiện đại', author: 'Lê C', price: 175000, rating: 4.4, category: 'Web Development', cover: 'https://picsum.photos/seed/book3/400/600', desc: 'HTML, CSS, JS và responsive design.', stock: 0 },
+			{ id: 4, title: 'Kinh tế học cho mọi người', author: 'Phạm D', price: 129000, rating: 4.1, category: 'Kinh tế', cover: 'https://picsum.photos/seed/book4/400/600', desc: 'Giải thích khái niệm kinh tế cơ bản.', stock: 5 },
+			{ id: 5, title: 'Thiết kế UX/UI cơ bản', author: 'Hoàng E', price: 210000, rating: 4.7, category: 'Thiết kế', cover: 'https://picsum.photos/seed/book5/400/600', desc: 'Nguyên tắc thiết kế trải nghiệm người dùng.', stock: 1 },
+			{ id: 6, title: 'Học JavaScript hiệu quả', author: 'Nguyễn G', price: 169000, rating: 4.3, category: 'Lập trình', cover: 'https://picsum.photos/seed/book6/400/600', desc: 'Từ cơ bản đến thực tế.', stock: 3 },
+			{ id: 7, title: 'Data Engineering thực tế', author: 'Trần H', price: 299000, rating: 4.9, category: 'Data Science', cover: 'https://picsum.photos/seed/book7/400/600', desc: 'Thiết kế pipeline dữ liệu ở quy mô.', stock: 2 },
+			{ id: 8, title: 'Thiết kế hệ thống microservices', author: 'Đỗ I', price: 259000, rating: 4.5, category: 'Web Development', cover: 'https://picsum.photos/seed/book8/400/600', desc: 'Kiến trúc microservices và patterns.', stock: 0 }
+		];
+
+		let BOOKS = [...SAMPLE];
+		let CART = JSON.parse(localStorage.getItem('cart_v1') || '{}');
+
+		const productGrid = document.getElementById('productGrid');
+		const shownCount = document.getElementById('shownCount');
+		const categoryList = document.getElementById('categoryList');
+		const cartCount = document.getElementById('cartCount');
+		const cartDrawer = document.getElementById('cartDrawer');
+		const cartItems = document.getElementById('cartItems');
+		const cartTotal = document.getElementById('cartTotal');
+
+		function formatVND(n) { return n.toLocaleString('vi-VN') + '₫' }
+
+		// compute available copies = original stock - quantity currently in CART
+		function getAvailable(id) {
+			const b = BOOKS.find(x => x.id === id); if (!b) return 0;
+			const inCart = parseInt(CART[id] || 0);
+			return Math.max(0, b.stock - inCart);
+		}
+
+		function renderCategories() {
+			const cats = Array.from(new Set(BOOKS.map(b => b.category)));
+			categoryList.innerHTML = '<button data-cat="all" class="btn" style="color:black">Tất cả</button>' + cats.map(c => `<button data-cat="${c}">${c}</button>`).join('');
+			categoryList.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { filterByCategory(btn.getAttribute('data-cat')) }));
+		}
+
+		function renderBooks(list) {
+			productGrid.innerHTML = '';
+			list.forEach(b => {
+				const avail = getAvailable(b.id);
+				const card = document.createElement('article'); card.className = 'card';
+				card.innerHTML = `
+						<div class="cover"><img src="${b.cover}" alt="${b.title}" loading="lazy"></div>
+						<div class="meta">
+							<div class="title">${b.title}</div>
+							<div class="author">${b.author}</div>
+							<div class="small">⭐ ${b.rating} · ${b.category}</div>
+							<div class="small">Sẵn có: <strong>${avail}</strong> bản</div>
+							<div class="price-row"><div class="price">${formatVND(b.price)}</div><div>` + (avail > 0 ? `<button class="btn" data-id="${b.id}">Mượn</button>` : `<button class="btn" data-id-reserve="${b.id}">Đặt trước</button>`) + `</div></div>
+						</div>`;
+				productGrid.appendChild(card);
+			});
+			// attach listeners
+			productGrid.querySelectorAll('article .cover img').forEach(img => img.addEventListener('click', (e) => { const id = [...productGrid.children].indexOf(e.target.closest('article')); openModal(list[id]) }));
+			productGrid.querySelectorAll('button[data-id]').forEach(btn => btn.addEventListener('click', () => addToCart(parseInt(btn.getAttribute('data-id')))));
+			productGrid.querySelectorAll('button[data-id-reserve]').forEach(btn => btn.addEventListener('click', () => reserveBook(parseInt(btn.getAttribute('data-id-reserve')))));
+			shownCount.textContent = list.length;
+		}
+
+		function filterByCategory(cat) {
+			if (cat === 'all') renderBooks(BOOKS);
+			else renderBooks(BOOKS.filter(b => b.category === cat));
+		}
+
+		function searchBooks(q) {
+			q = q.trim().toLowerCase();
+			if (!q) return renderBooks(BOOKS);
+			const res = BOOKS.filter(b => (b.title + ' ' + b.author + ' ' + b.desc).toLowerCase().includes(q));
+			renderBooks(res);
+		}
+
+		function addToCart(id) {
+			const book = BOOKS.find(b => b.id === id); if (!book) return;
+			const avail = getAvailable(id);
+			if (avail <= 0) { alert('Xin lỗi, hiện không còn bản nào. Bạn có thể đặt trước.'); return; }
+			CART[id] = (CART[id] || 0) + 1;
+			// do not exceed stock
+			if (CART[id] > book.stock) CART[id] = book.stock;
+			saveCart(); renderCart();
+			// small feedback
+			document.getElementById('openCart').classList.add('pulse'); setTimeout(() => document.getElementById('openCart').classList.remove('pulse'), 400);
+		}
+
+		function saveCart() { localStorage.setItem('cart_v1', JSON.stringify(CART)); }
+
+		function renderCart() {
+			cartItems.innerHTML = ''; let total = 0; let count = 0;
+			for (const [idStr, qty] of Object.entries(CART)) {
+				const id = parseInt(idStr); const b = BOOKS.find(x => x.id === id); if (!b) continue;
+				const node = document.createElement('div'); node.className = 'cart-item'; node.innerHTML = `<img src="${b.cover}" alt="${b.title}"><div style="flex:1"><div style="font-weight:600">${b.title}</div><div class="small">${b.author}</div></div><div style="text-align:right"><div>${formatVND(b.price)}</div><div class="small">x${qty}</div><div style="margin-top:6px"><button data-id="${id}" style="padding:6px;border-radius:6px;border:1px solid #eef4ff;background:transparent;cursor:pointer">-</button> <button data-id-add="${id}" style="padding:6px;border-radius:6px;border:1px solid #eef4ff;background:transparent;cursor:pointer">+</button></div></div>`;
+				cartItems.appendChild(node);
+				total += b.price * qty; count += qty;
+			}
+			cartCount.textContent = count; cartTotal.textContent = formatVND(total);
+			// attach + - events
+			cartItems.querySelectorAll('[data-id]').forEach(btn => btn.addEventListener('click', () => { const id = btn.getAttribute('data-id'); CART[id] = Math.max(0, CART[id] - 1); if (CART[id] === 0) delete CART[id]; saveCart(); renderCart(); }));
+			cartItems.querySelectorAll('[data-id-add]').forEach(btn => btn.addEventListener('click', () => { const id = btn.getAttribute('data-id-add'); CART[id] = (CART[id] || 0) + 1; saveCart(); renderCart(); }));
+
+			// refresh product grid availability after cart changed
+			renderBooks(BOOKS);
+			// if borrow modal is open, update loan fee display
+			try {
+				if (typeof borrowModal !== 'undefined' && borrowModal.style && borrowModal.style.display === 'flex' && loanFeeEl) {
+					const d = loanDurationEl ? Math.max(1, Math.min(60, parseInt(loanDurationEl.value) || 14)) : 14;
+					loanFeeEl.textContent = formatVND(computeLoanFee(d));
+				}
+			} catch (e) { }
+		}
+
+		// store a simple reservation in localStorage
+		function reserveBook(id) {
+			const book = BOOKS.find(b => b.id === id);
+			if (!book) return;
+			const user = getCurrentUser();
+			const reservations = JSON.parse(localStorage.getItem('reservations_v1') || '[]');
+			const userReservations = reservations.filter(r => r.user_email === (user ? user.email : null) || r.user_id === (user ? user.id : null));
+			// check if already reserved
+			if (userReservations.find(r => r.id === id)) {
+				alert('Bạn đã đặt trước cuốn sách này rồi.');
+				return;
+			}
+			const reservation = {
+				id,
+				title: book.title,
+				price: book.price,
+				cover: book.cover,
+				ts: new Date().toISOString(),
+				user_id: user ? user.id : null,
+				user_email: user ? user.email : null,
+				user_name: user ? user.name : 'Khách'
+			};
+			reservations.push(reservation);
+			localStorage.setItem('reservations_v1', JSON.stringify(reservations));
+			addNotification('Đặt trước thành công', `Bạn đã đặt trước "${book.title}". Chúng tôi sẽ thông báo khi có hàng.`, 'reserve');
+			alert('Đã đặt trước: ' + book.title + '. Chúng tôi sẽ thông báo khi có hàng.');
+		}
+
+		// Modal
+		const modal = document.getElementById('modal');
+		const modalCover = document.getElementById('modalCover');
+		const modalTitle = document.getElementById('modalTitle');
+		const modalAuthor = document.getElementById('modalAuthor');
+		const modalDesc = document.getElementById('modalDesc');
+		const modalPrice = document.getElementById('modalPrice');
+		const modalAdd = document.getElementById('modalAdd');
+		function openModal(book) { modal.style.display = 'flex'; modalCover.src = book.cover; modalTitle.textContent = book.title; modalAuthor.textContent = book.author; modalDesc.textContent = book.desc; modalPrice.textContent = formatVND(book.price); modalAdd.onclick = () => { addToCart(book.id); } }
+		function closeModal() { modal.style.display = 'none'; }
+		document.getElementById('modalClose').addEventListener('click', closeModal);
+
+		// update modal add button state based on availability
+		function openModal(book) {
+			modal.style.display = 'flex';
+			modalCover.src = book.cover;
+			modalTitle.textContent = book.title;
+			modalAuthor.textContent = book.author;
+			modalDesc.textContent = book.desc;
+			modalPrice.textContent = formatVND(book.price);
+			const avail = getAvailable(book.id);
+			if (avail > 0) {
+				modalAdd.disabled = false;
+				modalAdd.textContent = `Mượn (${avail} sẵn)`;
+				modalAdd.onclick = () => { addToCart(book.id); };
+			} else {
+				modalAdd.disabled = false; // keep enabled for reserve
+				modalAdd.textContent = 'Đặt trước';
+				modalAdd.onclick = () => { reserveBook(book.id); };
+			}
+		}
+		function closeModal() { modal.style.display = 'none'; }
+		document.getElementById('modalClose').addEventListener('click', closeModal);
+
+		// cart drawer toggle
+		document.getElementById('openCart').addEventListener('click', () => { cartDrawer.classList.add('open'); cartDrawer.setAttribute('aria-hidden', 'false'); });
+		document.getElementById('closeCart').addEventListener('click', () => { cartDrawer.classList.remove('open'); cartDrawer.setAttribute('aria-hidden', 'true'); });
+
+		// search and sort
+		document.getElementById('searchBtn').addEventListener('click', () => searchBooks(document.getElementById('searchInput').value));
+		document.getElementById('searchInput').addEventListener('keyup', (e) => { if (e.key === 'Enter') searchBooks(e.target.value); });
+
+		document.getElementById('sortSelect').addEventListener('change', (e) => {
+			const v = e.target.value; let arr = [...BOOKS];
+			if (v === 'price_asc') arr.sort((a, b) => a.price - b.price);
+			else if (v === 'price_desc') arr.sort((a, b) => b.price - a.price);
+			else if (v === 'rating') arr.sort((a, b) => b.rating - b.rating ? b.rating - a.rating : 0);
+			renderBooks(arr);
+		});
+
+		// --- Notification system ---
+		function addNotification(title, message, type = 'info') {
+			const user = getCurrentUser();
+			if (!user) return; // only for logged-in users
+			const notifs = JSON.parse(localStorage.getItem('notifications_v1') || '[]');
+			notifs.unshift({
+				id: Date.now(),
+				title,
+				message,
+				type,
+				ts: new Date().toISOString(),
+				read: false,
+				user_id: user.id
+			});
+			// keep only 50 newest
+			if (notifs.length > 50) notifs.pop();
+			localStorage.setItem('notifications_v1', JSON.stringify(notifs));
+			updateNotificationUI();
+		}
+
+		function updateNotificationUI() {
+			const user = getCurrentUser();
+			if (!user) return;
+			const notifs = JSON.parse(localStorage.getItem('notifications_v1') || '[]');
+			const userNotifs = notifs.filter(n => n.user_id === user.id);
+			const unreadCount = userNotifs.filter(n => !n.read).length;
+			const badge = document.getElementById('notifBadge');
+			if (unreadCount > 0) {
+				badge.textContent = unreadCount;
+				badge.style.display = 'block';
+			} else {
+				badge.style.display = 'none';
+			}
+			// render panel
+			const panel = document.getElementById('notifContent');
+			if (userNotifs.length === 0) {
+				panel.innerHTML = '<div style="padding:20px;text-align:center;color:#9ca3af">Không có thông báo</div>';
+				return;
+			}
+			panel.innerHTML = userNotifs.slice(0, 20).map(n => {
+				const dateObj = new Date(n.ts);
+				const timeStr = dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+				const dateStr = dateObj.toLocaleDateString('vi-VN');
+				const readClass = n.read ? '' : 'unread';
+				return `<div class="notif-item ${readClass}" onclick="markNotifAsRead(${n.id})">
+					<strong>${n.title}</strong>
+					<div style="margin-top:4px">${n.message}</div>
+					<div class="notif-time">${dateStr} ${timeStr}</div>
+				</div>`;
+			}).join('');
+		}
+
+		window.markNotifAsRead = function (notifId) {
+			const notifs = JSON.parse(localStorage.getItem('notifications_v1') || '[]');
+			const notif = notifs.find(n => n.id === notifId);
+			if (notif) notif.read = true;
+			localStorage.setItem('notifications_v1', JSON.stringify(notifs));
+			updateNotificationUI();
+		};
+
+		document.getElementById('notifBtn').addEventListener('click', () => {
+			const panel = document.getElementById('notifPanel');
+			panel.classList.toggle('open');
+			panel.setAttribute('aria-hidden', panel.classList.contains('open') ? 'false' : 'true');
+		});
+
+		document.getElementById('notifBtn').addEventListener('blur', () => {
+			setTimeout(() => {
+				if (!document.getElementById('notifPanel').matches(':hover')) {
+					document.getElementById('notifPanel').classList.remove('open');
+					document.getElementById('notifPanel').setAttribute('aria-hidden', 'true');
+				}
+			}, 100);
+		});
+
+		// init with sample data
+		// Load or create sample notifications
+		if (!localStorage.getItem('notifications_v1')) {
+			const sampleNotifications = [
+				{
+					id: 1,
+					title: 'Đặt trước thành công',
+					message: 'Bạn đã đặt trước "Sapiens - Con người thông minh". Chúng tôi sẽ thông báo khi có hàng.',
+					type: 'reserve',
+					ts: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+					read: false,
+					user_id: null
+				},
+				{
+					id: 2,
+					title: 'Phiếu mượn được tạo',
+					message: 'Mã phiếu: PM2847. Hạn trả: 10/12/2025',
+					type: 'loan',
+					ts: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+					read: false,
+					user_id: null
+				},
+				{
+					id: 3,
+					title: 'Sách đã có hàng',
+					message: '"Dạy trẻ thông minh" đã có hàng. Hãy ghé thăm để đặt hàng ngay!',
+					type: 'instock',
+					ts: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+					read: true,
+					user_id: null
+				}
+			];
+			localStorage.setItem('notifications_v1', JSON.stringify(sampleNotifications));
+		}
+
+		renderCategories(); renderBooks(BOOKS); renderCart(); updateNotificationUI();
+
+		// small accessibility/style helper
+		(function () { const style = document.createElement('style'); style.innerHTML = '.pulse{animation:pulse .35s ease}@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}'; document.head.appendChild(style) })();
+
+		// --- Borrow modal behavior (Tạo phiếu mượn) ---
+		const borrowModal = document.getElementById('borrowModal');
+		const borrowItemsEl = document.getElementById('borrowItems');
+		const borrowCounts = document.getElementById('borrowCounts');
+		const pickupDeadlineEl = document.getElementById('pickupDeadline');
+		const expectedReturnEl = document.getElementById('expectedReturn');
+		const loanDurationEl = document.getElementById('loanDuration');
+		const loanFeeEl = document.getElementById('loanFee');
+
+		function computeLoanFee(durationDays) {
+			let total = 0;
+			for (const [idStr, qty] of Object.entries(CART)) {
+				const id = parseInt(idStr);
+				const b = BOOKS.find(x => x.id === id);
+				if (!b) continue;
+				total += b.price * qty * durationDays;
+			}
+			return total;
+		}
+		const borrowReader = document.getElementById('borrowReader');
+		const borrowMessage = document.getElementById('borrowMessage');
+
+		// --- Simple client-side auth (demo) ---
+		function loadUsers() { return JSON.parse(localStorage.getItem('users_v1') || '[]'); }
+		function saveUsers(u) { localStorage.setItem('users_v1', JSON.stringify(u)); }
+		function getCurrentUser() { return JSON.parse(localStorage.getItem('current_user_v1') || 'null'); }
+		function setCurrentUser(u) { localStorage.setItem('current_user_v1', JSON.stringify(u)); }
+		function clearCurrentUser() { localStorage.removeItem('current_user_v1'); }
+
+		function showAuthState() {
+			const btn = document.getElementById('authBtn');
+			const u = getCurrentUser();
+			if (u) { btn.textContent = u.name || u.email; }
+			else { btn.textContent = 'Đăng nhập'; }
+		}
+
+		function openAuthModal(mode) {
+			document.getElementById('authMessage').textContent = '';
+			if (mode === 'profile') {
+				document.getElementById('loginForm').style.display = 'none';
+				document.getElementById('registerForm').style.display = 'none';
+				document.getElementById('profileView').style.display = 'block';
+				const u = getCurrentUser(); if (u) { document.getElementById('profileName').textContent = u.name || ''; document.getElementById('profileEmail').textContent = u.email || ''; }
+			} else if (mode === 'register') {
+				document.getElementById('loginForm').style.display = 'none';
+				document.getElementById('registerForm').style.display = 'block';
+				document.getElementById('profileView').style.display = 'none';
+			} else {
+				document.getElementById('loginForm').style.display = 'block';
+				document.getElementById('registerForm').style.display = 'none';
+				document.getElementById('profileView').style.display = 'none';
+			}
+			document.getElementById('authModal').style.display = 'flex';
+		}
+
+		document.getElementById('authBtn').addEventListener('click', () => { const u = getCurrentUser(); if (u) openAuthModal('profile'); else openAuthModal('login'); });
+		document.getElementById('authClose').addEventListener('click', () => { document.getElementById('authModal').style.display = 'none'; });
+		document.getElementById('showRegister').addEventListener('click', (e) => { e.preventDefault(); openAuthModal('register'); });
+		document.getElementById('showLogin').addEventListener('click', (e) => { e.preventDefault(); openAuthModal('login'); });
+
+		// register
+		document.getElementById('regSubmit').addEventListener('click', () => {
+			const name = document.getElementById('regName').value.trim();
+			const email = document.getElementById('regEmail').value.trim().toLowerCase();
+			const pass = document.getElementById('regPassword').value;
+			const msg = document.getElementById('authMessage'); msg.style.color = '#b91c1c';
+			if (!name || !email || !pass) { msg.textContent = 'Vui lòng điền đầy đủ thông tin.'; return; }
+			if (pass.length < 6) { msg.textContent = 'Mật khẩu tối thiểu 6 ký tự.'; return; }
+			const users = loadUsers();
+			if (users.find(x => x.email === email)) { msg.textContent = 'Email đã được đăng ký.'; return; }
+			const newUser = { id: Date.now(), name, email, password: pass };
+			users.push(newUser); saveUsers(users); setCurrentUser({ id: newUser.id, name: newUser.name, email: newUser.email });
+			msg.style.color = '#059669'; msg.textContent = 'Đăng ký thành công.';
+			showAuthState();
+			setTimeout(() => { document.getElementById('authModal').style.display = 'none'; msg.style.color = '#b91c1c'; }, 800);
+		});
+
+		// login
+		document.getElementById('loginSubmit').addEventListener('click', () => {
+			const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+			const pass = document.getElementById('loginPassword').value;
+			const msg = document.getElementById('authMessage'); msg.style.color = '#b91c1c';
+			if (!email || !pass) { msg.textContent = 'Vui lòng nhập email và mật khẩu.'; return; }
+			const users = loadUsers();
+			const u = users.find(x => x.email === email && x.password === pass);
+			if (!u) { msg.textContent = 'Email hoặc mật khẩu không đúng.'; return; }
+			setCurrentUser({ id: u.id, name: u.name, email: u.email }); msg.style.color = '#059669'; msg.textContent = 'Đăng nhập thành công.';
+			showAuthState();
+			setTimeout(() => { document.getElementById('authModal').style.display = 'none'; msg.style.color = '#b91c1c'; }, 600);
+		});
+
+		// logout
+		document.getElementById('logoutBtn').addEventListener('click', () => {
+			clearCurrentUser(); showAuthState(); document.getElementById('authModal').style.display = 'none';
+		});
+
+		document.getElementById('viewLoansBtn').addEventListener('click', () => {
+			document.getElementById('authModal').style.display = 'none';
+			window.location.href = 'my_loans.html';
+		});
+
+		document.getElementById('viewReservationsBtn').addEventListener('click', () => {
+			document.getElementById('authModal').style.display = 'none';
+			window.location.href = 'my_reservations.html';
+		});
+
+		// initialize auth button label
+		showAuthState();
+
+		// add Create Loan button in cart area (next to checkout)
+		const createLoanBtn = document.createElement('button');
+		createLoanBtn.className = 'btn';
+		createLoanBtn.id = 'createLoanBtn';
+		createLoanBtn.textContent = 'Tạo phiếu mượn';
+		document.getElementById('checkoutBtn').insertAdjacentElement('afterend', createLoanBtn);
+
+		function openBorrowModal() {
+			// populate items from CART
+			const entries = Object.entries(CART).map(([id, qty]) => ({ id: parseInt(id), qty }));
+			if (entries.length === 0) { borrowItemsEl.innerHTML = '<div class="small">Giỏ hàng rỗng. Vui lòng thêm sách trước khi tạo phiếu.</div>'; }
+			else {
+				borrowItemsEl.innerHTML = entries.map(e => {
+					const b = BOOKS.find(x => x.id === e.id);
+					return `<div style="display:flex;gap:10px;align-items:center;padding:6px;border-bottom:1px solid #f1f5fb"><img src="${b.cover}" style="width:48px;height:64px;object-fit:cover;border-radius:6px"/><div style="flex:1"><div style="font-weight:600">${b.title}</div><div class="small">${b.author}</div></div><div class="small">x${e.qty}</div></div>`;
+				}).join('');
+			}
+			const totalQty = Object.values(CART).reduce((s, v) => s + v, 0);
+			borrowCounts.textContent = `${totalQty} sách`;
+
+			// pickup deadline = now + 2 hours
+			const now = new Date();
+			const pickup = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+			// duration (days) comes from input; default to 14
+			let durationDays = 14;
+			if (loanDurationEl) {
+				// set default and compute initial duration
+				loanDurationEl.value = loanDurationEl.value || '14';
+				durationDays = Math.max(1, Math.min(60, parseInt(loanDurationEl.value) || 14));
+				// update expected return and fee when user changes (use assignment to avoid duplicate listeners)
+				loanDurationEl.oninput = () => {
+					const v = Math.max(1, Math.min(60, parseInt(loanDurationEl.value) || 14));
+					loanDurationEl.value = v;
+					const newExpected = new Date(now.getTime() + v * 24 * 60 * 60 * 1000);
+					expectedReturnEl.textContent = newExpected.toLocaleDateString();
+					if (loanFeeEl) loanFeeEl.textContent = formatVND(computeLoanFee(v));
+				};
+			}
+			const expected = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
+			pickupDeadlineEl.textContent = pickup.toLocaleString();
+			expectedReturnEl.textContent = expected.toLocaleDateString();
+			if (loanFeeEl) loanFeeEl.textContent = formatVND(computeLoanFee(durationDays));
+
+			borrowMessage.textContent = '';
+			// prefill reader from current user if logged in
+			const cu = (function () { try { return JSON.parse(localStorage.getItem('current_user_v1') || 'null'); } catch (e) { return null; } })();
+			borrowReader.value = cu && cu.email ? cu.email : '';
+			borrowModal.style.display = 'flex';
+		}
+
+		function closeBorrowModal() { borrowModal.style.display = 'none'; }
+
+		createLoanBtn.addEventListener('click', () => {
+			const u = (function () { try { return JSON.parse(localStorage.getItem('current_user_v1') || 'null'); } catch (e) { return null; } })();
+			if (!u) {
+				// prompt login
+				document.getElementById('authMessage').textContent = '';
+				document.getElementById('authModal').style.display = 'flex';
+				document.getElementById('loginForm').style.display = 'block';
+				document.getElementById('registerForm').style.display = 'none';
+				document.getElementById('profileView').style.display = 'none';
+				return;
+			}
+			openBorrowModal();
+		});
+		document.getElementById('borrowCancel').addEventListener('click', closeBorrowModal);
+
+		// client-side validation and simulate submission
+		document.getElementById('borrowSubmit').addEventListener('click', () => {
+			const totalQty = Object.values(CART).reduce((s, v) => s + v, 0);
+			if (totalQty === 0) { borrowMessage.textContent = 'Giỏ hàng rỗng.'; return; }
+			if (totalQty > 5) { borrowMessage.textContent = 'Quá số lượng tối đa/lần (5). Vui lòng giảm số lượng.'; return; }
+			const reader = borrowReader.value.trim();
+			if (!reader) { borrowMessage.textContent = 'Vui lòng nhập mã độc giả hoặc email.'; return; }
+
+			// Simulate creation: build loan object, persist to localStorage and navigate to borrow.html
+			const now = new Date();
+			const seq = Math.floor(Math.random() * 900000) + Date.now() % 1000; // random-ish
+			const ma_phieu = 'PM' + String(Math.abs(seq)).slice(0, 4).padStart(4, '0');
+			const pickup = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+			// read duration from input; default 14 days; enforce 1..60
+			let durationDays = 14;
+			if (loanDurationEl) {
+				durationDays = Math.max(1, Math.min(60, parseInt(loanDurationEl.value) || 14));
+			}
+			const due = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
+			const items = Object.entries(CART).map(([id, qty]) => {
+				const book = BOOKS.find(b => b.id === parseInt(id));
+				return { sach_id: parseInt(id), quantity: qty, title: book ? book.title : null, price: book ? book.price : null, cover: book ? book.cover : null };
+			});
+			const totalFee = computeLoanFee(durationDays);
+
+			const loan = { ma_phieu, reader, items, loan_duration_days: durationDays, total_fee: totalFee, total_fee_formatted: formatVND(totalFee), ngay_muon: now.toISOString(), pickup: pickup.toISOString(), ngay_tra_du_kien: due.toISOString(), status: 'ChuaXacNhan' };
+
+			// store pending loan for borrow.html to read
+			localStorage.setItem('loan_pending', JSON.stringify(loan));
+			// also append to loans history
+			try {
+				const history = JSON.parse(localStorage.getItem('loans_v1') || '[]');
+				history.push(loan);
+				localStorage.setItem('loans_v1', JSON.stringify(history));
+			} catch (e) { console.error('failed to save loan history', e); }
+
+			// clear cart and persist
+			CART = {}; saveCart(); renderCart();
+
+			// add notification for loan creation
+			addNotification('Phiếu mượn được tạo', `Mã phiếu: ${ma_phieu}. Hạn trả: ${new Date(due).toLocaleDateString('vi-VN')}`, 'loan');
+
+			// navigate to my loans page to show created loan
+			window.location.href = 'my_loans.html';
+		});
+	</script>
+</body>
+
+</html>

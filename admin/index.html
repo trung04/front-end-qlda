@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thư Viện - Admin</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-book"></i>
+            <span>Quản Lý Thư Viện</span>
+        </div>
+        <div class="navbar-menu">
+            <a href="#" class="navbar-item" onclick="showNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span>Thông báo</span>
+                <span id="notification-badge" class="badge" style="display:none; background: #e74c3c; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">0</span>
+            </a>
+            <a href="#" class="navbar-item" onclick="showMessages(event)">
+                <i class="fas fa-envelope"></i>
+                <span>Tin nhắn</span>
+            </a>
+            <div class="user-info">
+                <div class="user-avatar" onclick="toggleDropdown()">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="dropdown-menu" id="userDropdown">
+                    <a href="#" class="dropdown-item" onclick="showPage(event, 'profile')">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Hồ sơ cá nhân</span>
+                    </a>
+                    <a href="#" class="dropdown-item" onclick="showPage(event, 'profile')">
+                        <i class="fas fa-cog"></i>
+                        <span>Cài đặt</span>
+                    </a>
+                    <a href="#" class="dropdown-item" onclick="logout(event)">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Đăng xuất</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container-fluid">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" onclick="showPage(event, 'dashboard')" class="active">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Bảng Điều Khiển</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="toggleSubmenu(event, 'user-menu')">
+                        <i class="fas fa-users"></i>
+                        <span>Quản Lý Người Dùng</span>
+                        <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+                    </a>
+                    <ul class="submenu" id="user-menu">
+                        <li>
+                            <a href="#" onclick="showPage(event, 'readers')">
+                                <i class="fas fa-book-reader"></i>
+                                Quản Lý Độc Giả
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'permissions')">
+                                <i class="fas fa-lock"></i>
+                                Phân Quyền
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'profile')">
+                                <i class="fas fa-id-card"></i>
+                                Thông Tin Cá Nhân
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="#" onclick="toggleSubmenu(event, 'library-menu')">
+                        <i class="fas fa-book"></i>
+                        <span>Quản Lý Thư Viện</span>
+                        <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+                    </a>
+                    <ul class="submenu" id="library-menu">
+                        <li>
+                            <a href="#" onclick="showPage(event, 'books')">
+                                <i class="fas fa-book-open"></i>
+                                Quản Lý Sách
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'authors')">
+                                <i class="fas fa-pen"></i>
+                                Quản Lý Tác Giả
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'publishers')">
+                                <i class="fas fa-building"></i>
+                                Quản Lý Nhà Xuất Bản
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'categories')">
+                                <i class="fas fa-tags"></i>
+                                Quản Lý Loại Sách
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="#" onclick="toggleSubmenu(event, 'borrowing-menu')">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Quản Lý Mượn Trả</span>
+                        <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+                    </a>
+                    <ul class="submenu" id="borrowing-menu">
+                        <li>
+                            <a href="#" onclick="showPage(event, 'borrowing')">
+                                <i class="fas fa-arrow-right"></i>
+                                Sách Đã Mượn
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'returns')">
+                                <i class="fas fa-arrow-left"></i>
+                                Sách Cần Trả
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="showPage(event, 'violations')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Quản Lý Vi Phạm
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="#" onclick="toggleSubmenu(event, 'location-menu')">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Quản Lý Vị Trí</span>
+                        <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+                    </a>
+                    <ul class="submenu" id="location-menu">
+                        <li>
+                            <a href="#" onclick="showPage(event, 'locations')">
+                                <i class="fas fa-warehouse"></i>
+                                Vị Trí Lưu Sách
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="#" onclick="toggleSubmenu(event, 'report-menu')">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Báo Cáo & Thống Kê</span>
+                        <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+                    </a>
+                    <ul class="submenu" id="report-menu">
+                        <li>
+                            <a href="#" onclick="showPage(event, 'reports')">
+                                <i class="fas fa-chart-bar"></i>
+                                Báo Cáo
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showPage(event, 'search')">
+                        <i class="fas fa-search"></i>
+                        <span>Tìm Kiếm</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboard" class="page active">
+                <div class="page-header">
+                    <h1 class="page-title">Bảng Điều Khiển</h1>
+                </div>
+
+                <div class="row row-3">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Tổng Sách</h3>
+                                <p id="totalBooks">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #e8f4f8; color: #3498db;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Tổng Độc Giả</h3>
+                                <p id="totalReaders">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #e8f8f4; color: #27ae60;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Sách Đang Mượn</h3>
+                                <p id="borrowingBooks">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #fff4e8; color: #f39c12;">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Vi Phạm</h3>
+                                <p id="violations">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #ffe8e8; color: #e74c3c;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Tác Giả</h3>
+                                <p id="totalAuthors">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #f0e8ff; color: #9b59b6;">
+                            <i class="fas fa-pen"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-info">
+                                <h3>Nhà Xuất Bản</h3>
+                                <p id="totalPublishers">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: #e8e8ff; color: #667eea;">
+                            <i class="fas fa-building"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Hoạt Động Gần Đây</h2>
+                        </div>
+                        <div class="card-body">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thời Gian</th>
+                                        <th>Hành Động</th>
+                                        <th>Người Dùng</th>
+                                        <th>Chi Tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityLog">
+                                    <tr>
+                                        <td colspan="4" class="text-center">Không có hoạt động</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READERS MANAGEMENT PAGE -->
+            <div id="readers" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Độc Giả</h1>
+                    <button class="btn btn-primary" onclick="openReaderModal()">
+                        <i class="fas fa-plus"></i> Thêm Độc Giả
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Độc Giả</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm độc giả..." id="readerSearch" onkeyup="filterReaders()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Độc Giả</th>
+                                        <th>Tên</th>
+                                        <th>Email</th>
+                                        <th>Điện Thoại</th>
+                                        <th>Ngày Tham Gia</th>
+                                        <th>Trạng Thái</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="readersTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="readersPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKS MANAGEMENT PAGE -->
+            <div id="books" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Sách</h1>
+                    <button class="btn btn-primary" onclick="openBookModal()">
+                        <i class="fas fa-plus"></i> Thêm Sách
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Sách</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm sách..." id="bookSearch" onkeyup="filterBooks()">
+                            </div>
+                            <div class="filter-group">
+                                <select class="form-control" id="categoryFilter" onchange="filterBooks()">
+                                    <option value="">Tất Cả Loại Sách</option>
+                                </select>
+                                <select class="form-control" id="authorFilter" onchange="filterBooks()">
+                                    <option value="">Tất Cả Tác Giả</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Sách</th>
+                                        <th>Tên Sách</th>
+                                        <th>Tác Giả</th>
+                                        <th>Loại</th>
+                                        <th>Nhà Xuất Bản</th>
+                                        <th>Số Lượng</th>
+                                        <th>Vị Trí</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="booksTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="booksPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUTHORS MANAGEMENT PAGE -->
+            <div id="authors" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Tác Giả</h1>
+                    <button class="btn btn-primary" onclick="openAuthorModal()">
+                        <i class="fas fa-plus"></i> Thêm Tác Giả
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Tác Giả</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm tác giả..." id="authorSearch" onkeyup="filterAuthors()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Tác Giả</th>
+                                        <th>Tên Tác Giả</th>
+                                        <th>Quốc Tịch</th>
+                                        <th>Email</th>
+                                        <th>Điện Thoại</th>
+                                        <th>Số Sách</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="authorsTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="authorsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PUBLISHERS MANAGEMENT PAGE -->
+            <div id="publishers" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Nhà Xuất Bản</h1>
+                    <button class="btn btn-primary" onclick="openPublisherModal()">
+                        <i class="fas fa-plus"></i> Thêm Nhà Xuất Bản
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Nhà Xuất Bản</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm nhà xuất bản..." id="publisherSearch" onkeyup="filterPublishers()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã NXB</th>
+                                        <th>Tên NXB</th>
+                                        <th>Địa Chỉ</th>
+                                        <th>Email</th>
+                                        <th>Điện Thoại</th>
+                                        <th>Số Sách</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="publishersTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="publishersPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATEGORIES MANAGEMENT PAGE -->
+            <div id="categories" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Loại Sách</h1>
+                    <button class="btn btn-primary" onclick="openCategoryModal()">
+                        <i class="fas fa-plus"></i> Thêm Loại Sách
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Loại Sách</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm loại sách..." id="categorySearch" onkeyup="filterCategories()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Loại</th>
+                                        <th>Tên Loại</th>
+                                        <th>Mô Tả</th>
+                                        <th>Số Sách</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoriesTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="categoriesPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BORROWING MANAGEMENT PAGE -->
+            <div id="borrowing" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Mượn Sách</h1>
+                    <button class="btn btn-primary" onclick="openBorrowingModal()">
+                        <i class="fas fa-plus"></i> Thêm Mượn Sách
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Sách Đang Mượn</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm mượn sách..." id="borrowingSearch" onkeyup="filterBorrowing()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Mượn</th>
+                                        <th>Độc Giả</th>
+                                        <th>Sách</th>
+                                        <th>Ngày Mượn</th>
+                                        <th>Hạn Trả</th>
+                                        <th>Số Lượng</th>
+                                        <th>Trạng Thái</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="borrowingTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="borrowingPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RETURNS MANAGEMENT PAGE -->
+            <div id="returns" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Trả Sách</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Sách Cần Trả</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm trả sách..." id="returnsSearch" onkeyup="filterReturns()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Mượn</th>
+                                        <th>Độc Giả</th>
+                                        <th>Sách</th>
+                                        <th>Ngày Mượn</th>
+                                        <th>Hạn Trả</th>
+                                        <th>Tình Trạng</th>
+                                        <th>Ghi Chú</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returnsTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="returnsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIOLATIONS MANAGEMENT PAGE -->
+            <div id="violations" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Vi Phạm</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Vi Phạm</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm vi phạm..." id="violationsSearch" onkeyup="filterViolations()">
+                            </div>
+                            <div class="filter-group">
+                                <select class="form-control" id="violationStatusFilter" onchange="filterViolations()">
+                                    <option value="">Tất Cả Trạng Thái</option>
+                                    <option value="pending">Đang Xử Lý</option>
+                                    <option value="resolved">Đã Giải Quyết</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Vi Phạm</th>
+                                        <th>Độc Giả</th>
+                                        <th>Loại Vi Phạm</th>
+                                        <th>Sách Liên Quan</th>
+                                        <th>Ngày Phát Hiện</th>
+                                        <th>Mức Phạt</th>
+                                        <th>Trạng Thái</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="violationsTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="violationsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOCATIONS MANAGEMENT PAGE -->
+            <div id="locations" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Quản Lý Vị Trí Lưu Sách</h1>
+                    <button class="btn btn-primary" onclick="openLocationModal()">
+                        <i class="fas fa-plus"></i> Thêm Vị Trí
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Vị Trí</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm vị trí..." id="locationSearch" onkeyup="filterLocations()">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Vị Trí</th>
+                                        <th>Tên Vị Trí</th>
+                                        <th>Mô Tả</th>
+                                        <th>Sức Chứa</th>
+                                        <th>Sách Lưu Trữ</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="locationsTable">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="locationsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERMISSIONS PAGE -->
+            <div id="permissions" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Phân Quyền Thành Viên</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh Sách Thành Viên</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Tìm kiếm thành viên..." id="memberSearch" onkeyup="filterMembers()">
+                            </div>
+                            <div class="filter-group">
+                                <select class="form-control" id="roleFilter" onchange="filterMembers()">
+                                    <option value="">Tất Cả Chức Vụ</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="manager">Quản Lý</option>
+                                    <option value="staff">Nhân Viên</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã Thành Viên</th>
+                                        <th>Tên</th>
+                                        <th>Email</th>
+                                        <th>Chức Vụ</th>
+                                        <th>Phòng Ban</th>
+                                        <th>Trạng Thái</th>
+                                        <th>Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="membersTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Không có dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="membersPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE PAGE -->
+            <div id="profile" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Hồ Sơ Cá Nhân</h1>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Thông Tin Cá Nhân</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="profileForm" onsubmit="updateProfile(event)">
+                                <div class="form-group">
+                                    <label class="form-label">Họ Tên</label>
+                                    <input type="text" class="form-control" id="profileName" placeholder="Nhập họ tên">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="profileEmail" placeholder="Nhập email">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Điện Thoại</label>
+                                    <input type="tel" class="form-control" id="profilePhone" placeholder="Nhập điện thoại">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Địa Chỉ</label>
+                                    <input type="text" class="form-control" id="profileAddress" placeholder="Nhập địa chỉ">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Cập Nhật Thông Tin</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Đổi Mật Khẩu</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="passwordForm" onsubmit="changePassword(event)">
+                                <div class="form-group">
+                                    <label class="form-label">Mật Khẩu Hiện Tại</label>
+                                    <input type="password" class="form-control" id="currentPassword" placeholder="Nhập mật khẩu hiện tại">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Mật Khẩu Mới</label>
+                                    <input type="password" class="form-control" id="newPassword" placeholder="Nhập mật khẩu mới">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Xác Nhận Mật Khẩu</label>
+                                    <input type="password" class="form-control" id="confirmPassword" placeholder="Xác nhận mật khẩu mới">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Đổi Mật Khẩu</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH PAGE -->
+            <div id="search" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Tìm Kiếm Nâng Cao</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Tìm Kiếm Trong Hệ Thống</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">Từ Khóa</label>
+                            <input type="text" class="form-control" id="globalSearch" placeholder="Nhập từ khóa tìm kiếm..." onkeyup="globalSearch()">
+                        </div>
+
+                        <div class="filter-group">
+                            <select class="form-control" id="searchType" onchange="globalSearch()">
+                                <option value="">Tìm Kiếm Tất Cả</option>
+                                <option value="books">Sách</option>
+                                <option value="authors">Tác Giả</option>
+                                <option value="readers">Độc Giả</option>
+                                <option value="publishers">Nhà Xuất Bản</option>
+                            </select>
+                        </div>
+
+                        <div id="searchResults" style="margin-top: 2rem;">
+                            <!-- Results will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS PAGE -->
+            <div id="reports" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Báo Cáo & Thống Kê</h1>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Báo Cáo Mượn Trả Sách</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label">Từ Ngày</label>
+                                <input type="date" class="form-control" id="reportFromDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Đến Ngày</label>
+                                <input type="date" class="form-control" id="reportToDate">
+                            </div>
+                            <button class="btn btn-primary" onclick="generateReport()">
+                                <i class="fas fa-file-pdf"></i> Xuất Báo Cáo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Thống Kê Độc Giả</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="readerStatsChart" style="max-height: 400px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Thống Kê Sách Mượn</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="borrowStatsChart" style="max-height: 400px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Reader Modal -->
+    <div id="readerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Độc Giả</h2>
+                <button type="button" class="modal-close" onclick="closeReaderModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="readerForm" onsubmit="saveReader(event)">
+                    <div class="form-group">
+                        <label class="form-label">Họ Tên</label>
+                        <input type="text" class="form-control" id="readerName" placeholder="Nhập họ tên" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="readerEmail" placeholder="Nhập email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Điện Thoại</label>
+                        <input type="tel" class="form-control" id="readerPhone" placeholder="Nhập điện thoại" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Địa Chỉ</label>
+                        <input type="text" class="form-control" id="readerAddress" placeholder="Nhập địa chỉ" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Trạng Thái</label>
+                        <select class="form-control" id="readerStatus">
+                            <option value="active">Hoạt Động</option>
+                            <option value="inactive">Không Hoạt Động</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeReaderModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveReader()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Sách</h2>
+                <button type="button" class="modal-close" onclick="closeBookModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="bookForm" onsubmit="saveBook(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tên Sách</label>
+                        <input type="text" class="form-control" id="bookTitle" placeholder="Nhập tên sách" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tác Giả</label>
+                        <select class="form-control" id="bookAuthor" required>
+                            <option value="">Chọn tác giả</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loại Sách</label>
+                        <select class="form-control" id="bookCategory" required>
+                            <option value="">Chọn loại sách</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nhà Xuất Bản</label>
+                        <select class="form-control" id="bookPublisher" required>
+                            <option value="">Chọn nhà xuất bản</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Năm Xuất Bản</label>
+                        <input type="number" class="form-control" id="bookYear" placeholder="Nhập năm xuất bản" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số Lượng</label>
+                        <input type="number" class="form-control" id="bookQuantity" placeholder="Nhập số lượng" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vị Trí Lưu</label>
+                        <select class="form-control" id="bookLocation" required>
+                            <option value="">Chọn vị trí lưu</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mô Tả</label>
+                        <textarea class="form-control" id="bookDescription" placeholder="Nhập mô tả sách"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBookModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveBook()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Author Modal -->
+    <div id="authorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Tác Giả</h2>
+                <button type="button" class="modal-close" onclick="closeAuthorModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="authorForm" onsubmit="saveAuthor(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tên Tác Giả</label>
+                        <input type="text" class="form-control" id="authorName" placeholder="Nhập tên tác giả" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quốc Tịch</label>
+                        <input type="text" class="form-control" id="authorNationality" placeholder="Nhập quốc tịch" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="authorEmail" placeholder="Nhập email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Điện Thoại</label>
+                        <input type="tel" class="form-control" id="authorPhone" placeholder="Nhập điện thoại">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mô Tả</label>
+                        <textarea class="form-control" id="authorDescription" placeholder="Nhập mô tả về tác giả"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAuthorModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveAuthor()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Publisher Modal -->
+    <div id="publisherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Nhà Xuất Bản</h2>
+                <button type="button" class="modal-close" onclick="closePublisherModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="publisherForm" onsubmit="savePublisher(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tên Nhà Xuất Bản</label>
+                        <input type="text" class="form-control" id="publisherName" placeholder="Nhập tên nhà xuất bản" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Địa Chỉ</label>
+                        <input type="text" class="form-control" id="publisherAddress" placeholder="Nhập địa chỉ" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="publisherEmail" placeholder="Nhập email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Điện Thoại</label>
+                        <input type="tel" class="form-control" id="publisherPhone" placeholder="Nhập điện thoại">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closePublisherModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="savePublisher()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Loại Sách</h2>
+                <button type="button" class="modal-close" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm" onsubmit="saveCategory(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tên Loại Sách</label>
+                        <input type="text" class="form-control" id="categoryName" placeholder="Nhập tên loại sách" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mô Tả</label>
+                        <textarea class="form-control" id="categoryDescription" placeholder="Nhập mô tả loại sách"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrowing Modal -->
+    <div id="borrowingModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Mượn Sách</h2>
+                <button type="button" class="modal-close" onclick="closeBorrowingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="borrowingForm" onsubmit="saveBorrowing(event)">
+                    <div class="form-group">
+                        <label class="form-label">Độc Giả</label>
+                        <select class="form-control" id="borrowingReader" required>
+                            <option value="">Chọn độc giả</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sách</label>
+                        <select class="form-control" id="borrowingBook" required>
+                            <option value="">Chọn sách</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số Lượng</label>
+                        <input type="number" class="form-control" id="borrowingQuantity" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ngày Mượn</label>
+                        <input type="date" class="form-control" id="borrowingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hạn Trả</label>
+                        <input type="date" class="form-control" id="borrowingDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ghi Chú</label>
+                        <textarea class="form-control" id="borrowingNote" placeholder="Nhập ghi chú"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBorrowingModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveBorrowing()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Modal -->
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm/Sửa Vị Trí Lưu Sách</h2>
+                <button type="button" class="modal-close" onclick="closeLocationModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="locationForm" onsubmit="saveLocation(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tên Vị Trí</label>
+                        <input type="text" class="form-control" id="locationName" placeholder="Nhập tên vị trí" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mô Tả</label>
+                        <textarea class="form-control" id="locationDescription" placeholder="Nhập mô tả vị trí"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sức Chứa</label>
+                        <input type="number" class="form-control" id="locationCapacity" placeholder="Nhập sức chứa" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeLocationModal()">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="saveLocation()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin-script.js"></script>
+</body>
+</html>
